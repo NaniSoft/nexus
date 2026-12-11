@@ -159,15 +159,15 @@ function walk(dir, out = []) {
 }
 
 const sourceFiles = [];
-for (const root of roots) {
-  for (const file of walk(path.join(ROOT, root))) {
-    if (TS_EXT.test(file)) sourceFiles.push(file);
-  }
-}
 const styleFiles = [];
-for (const root of roots) {
+const svgFiles = [];
+const fontFiles = [];
+for (const [index, root] of [...roots, 'public'].entries()) {
   for (const file of walk(path.join(ROOT, root))) {
-    if (STYLE_EXT.test(file)) styleFiles.push(file);
+    if (index < roots.length && TS_EXT.test(file)) sourceFiles.push(file);
+    if (index < roots.length && STYLE_EXT.test(file)) styleFiles.push(file);
+    if (file.endsWith('.svg')) svgFiles.push(file);
+    if (/\.(woff2?|ttf|otf)$/i.test(file)) fontFiles.push(file);
   }
 }
 
@@ -210,22 +210,18 @@ function scanSvgText(text) {
   if (/javascript:/i.test(text)) unsafe.push('a javascript: URI');
   return unsafe;
 }
-for (const root of [...roots, 'public']) {
-  for (const file of walk(path.join(ROOT, root))) {
-    if (file.endsWith('.svg')) {
-      const text = readFileSync(file, 'utf8');
-      for (const what of scanSvgText(text)) {
-        finding('ASSET007', rel(file), 1, `Invalid or unsafe SVG: ${what} detected.`, 'A registered SVG must be sanitized: no script, no foreignObject, no inline handlers, no javascript: URI. Fix the drawing or remove the asset.');
-      }
-      const entry = registryByPath.get(rel(file));
-      if (entry && statSync(file).size > (entry.budgetKiB ?? Infinity) * 1024) {
-        finding('ASSET006', rel(file), 1, `File-size limit exceeded: ${rel(file)} is over ${entry.budgetKiB} KiB.`, 'Compress the asset or record a bounded exception on its registry entry. Quality never bends to meet a number without being said out loud.');
-      }
-    }
-    if (/\.(woff2?|ttf|otf)$/i.test(file)) {
-      finding('ASSET009', rel(file), 1, 'Unapproved font detected.', 'The typeface is the design system\'s. Do not ship a font file; request a face from the design system.');
-    }
+for (const file of svgFiles) {
+  const text = readFileSync(file, 'utf8');
+  for (const what of scanSvgText(text)) {
+    finding('ASSET007', rel(file), 1, `Invalid or unsafe SVG: ${what} detected.`, 'A registered SVG must be sanitized: no script, no foreignObject, no inline handlers, no javascript: URI. Fix the drawing or remove the asset.');
   }
+  const entry = registryByPath.get(rel(file));
+  if (entry && statSync(file).size > (entry.budgetKiB ?? Infinity) * 1024) {
+    finding('ASSET006', rel(file), 1, `File-size limit exceeded: ${rel(file)} is over ${entry.budgetKiB} KiB.`, 'Compress the asset or record a bounded exception on its registry entry. Quality never bends to meet a number without being said out loud.');
+  }
+}
+for (const file of fontFiles) {
+  finding('ASSET009', rel(file), 1, 'Unapproved font detected.', 'The typeface is the design system\'s. Do not ship a font file; request a face from the design system.');
 }
 
 /* ---------- AST checks ---------- */

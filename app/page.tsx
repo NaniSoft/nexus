@@ -16,7 +16,6 @@ import { StatusLedger01 } from '@nanisoft/prism-ui/blocks/status-ledger-01';
 import { Badge } from '@nanisoft/prism-ui/components/badge';
 import { Diff, type DiffLine } from '@nanisoft/prism-ui/components/diff';
 import { AlphaLensMark, AtlasMark, PrismMark } from '@nanisoft/prism-ui/components/product-marks';
-import { Reveal } from '@nanisoft/prism-ui/components/reveal';
 
 import { EditorialFloor } from '@/components/editorial-floor';
 import { JsonLd } from '@/components/json-ld';
@@ -111,25 +110,19 @@ const JSON_LD = {
  * It is a server component. It takes no hook, reads no context, and needs no
  * provider mounted above it, because every item resolves its colours through the
  * cascade rather than by reading a value once at mount. That includes the hero's
- * instrument, which is a server-rendered drawing animated by the design system's
- * own stylesheet. The one client island is the field behind the hero, the design
- * system's living figure: its floor is server-rendered markup and its loop is
- * armed by the package, stopped off screen, and never armed at all for a reader
- * who asked the platform for less motion. The bands a reader scrolls to arrive
- * on the design system's own reveal, which is a stylesheet rule bound to the
- * scroll position and not a script: the old page's observer came back as law
- * and not as code.
+ * instrument, which is server-rendered markup. The ground behind the hero is
+ * the wash alone, with the particle field turned off (see the note at the
+ * `Ground01` call below), so the particle field is not armed behind the bands.
+ * The bands render directly, with no wrapper between a section and the page.
  *
- * **The hero shows the loop, and the section below it explains it.** The figure beside
- * the thesis is the same five stages the first section lists, drawn on one rail with a
- * marker travelling it. The old hero drew that loop on a canvas with a
- * `requestAnimationFrame` loop and a colour read at mount, and the migration took
- * the canvas away and left the thesis with nothing beside it, which is a page
- * describing a factory rather than showing one. This is the same drawing with the
- * two real defects removed: every ink is a token, so a pack boundary above it
- * restyles it through the cascade, and it is complete at first paint, so a reader
- * with scripting off or a print stylesheet sees all five stages rather than an empty
- * frame.
+ * **The hero shows the review, and the section below it explains the loop.** The
+ * panel beside the thesis shows the moment a person decides: the issue card, the
+ * proposed diff and the three decision labels. It carries no loop drawing of its
+ * own, because the flow immediately below the hero already draws the same five
+ * stages in order, and repeating them as a graph beside the thesis bought a
+ * second drawing at the price of a taller panel. The thesis is still not left
+ * with nothing beside it: the review card and its diff are the factory's output,
+ * shown at first paint.
  *
  * **The hero carries three text elements, and the fourth was a decoration.** The
  * `eyebrow` used to be this site's own name, which the Block draws as a rounded badge
@@ -277,12 +270,15 @@ export default function Landing(): ReactElement {
       {/* The page's one continuous ground: light and a moving medium, fixed
           behind every section so the whole page reads as one surface rather than
           as a hero and a set of separate bands. The Block is the assembly the
-          design system publishes, so the composition of the wash, the field and
-          the bar's transparency is made once upstream and chosen here by props:
-          this page wears the defaults, which are the landing's own figures. It
-          is `aria-hidden` because a medium is not information. */}
-      <Ground01 />
-      {/* The thesis, the page's own h1, and the loop drawn beside it. The panel's
+          design system publishes, so the composition is made once upstream and
+          chosen here by props. Particles are off: measured on the production
+          export, the particle field fetched about 180 to 200 KB of engine
+          chunks after idle and repainted a canvas continuously for a
+          decorative field. The wash and the bar transparency keep their
+          defaults. The Block is `aria-hidden` because a medium is not
+          information. */}
+      <Ground01 particles={false} />
+      {/* The thesis, the page's own h1, and the review panel beside it. The panel's
           title-bar slot carries the mark, because a figure of the factory should
           wear the factory's mark the way a product's screenshot wears its own. */}
       <Hero01
@@ -304,9 +300,7 @@ export default function Landing(): ReactElement {
       <LogoStrip01 items={[...TICKER]} label={TICKER_LABEL} />
 
       {/* The loop. Five stages, in order, and the four guarantees under them.
-          The bands a reader scrolls to arrive on the design system's own reveal;
-          the hero, the strip and the closing ask stay still. */}
-      <Reveal>
+          Bands render directly on the page, with no wrapper between sections. */}
       <ProcessFlow01
         title={LOOP.label}
         description={LOOP.lede}
@@ -314,7 +308,6 @@ export default function Landing(): ReactElement {
         finalLabel={LOOP_FLOW_FINAL_LABEL}
         stages={LOOP.stages.map((stage) => ({ name: stage.title, description: stage.body }))}
       />
-      </Reveal>
 
       {/*
         The loop as three artifacts a reader can look at: the issue that starts
@@ -322,14 +315,12 @@ export default function Landing(): ReactElement {
         heading of its own because it is evidence for the section above it, not a
         second topic. Every artifact is example content and says so.
       */}
-      <Reveal delay={1}>
       <Bento01
         cells={[
           {
             id: 'issue',
             span: 'md',
             title: 'The issue',
-            tone: 'muted',
             body: (
               <div className="flex flex-col gap-2">
                 <span className="text-foreground text-sm font-medium">
@@ -351,7 +342,6 @@ export default function Landing(): ReactElement {
             id: 'run',
             span: 'md',
             title: 'The run',
-            tone: 'muted',
             body: (
               <div className="flex flex-col gap-2">
                 <ol className="flex flex-col gap-1.5 text-xs">
@@ -394,7 +384,6 @@ export default function Landing(): ReactElement {
           },
         ]}
       />
-      </Reveal>
 
       <NoteGrid01
         title={LOOP.notes.label}
@@ -407,10 +396,9 @@ export default function Landing(): ReactElement {
         figure instead of another paragraph. The drawing is a placeholder for a
         real photograph and says so under the frame.
       */}
-      <Reveal delay={1}>
       <MediaBand01
         headingLevel="h2"
-        size="tall"
+        size="default"
         tone="muted"
         align="media-right"
         title={heading(REVIEW_BAND.title, REVIEW_BAND.spectrum)}
@@ -418,7 +406,6 @@ export default function Landing(): ReactElement {
         media={<EditorialFloor />}
         caption={REVIEW_BAND.caption}
       />
-      </Reveal>
 
       {/* What is inside. A set, so nothing on it is numbered. */}
       <FeatureGrid01
@@ -429,7 +416,6 @@ export default function Landing(): ReactElement {
       />
 
       {/* How it is built: the composed parts, then the four built in house. */}
-      <Reveal>
       <StackGrid01
         title={STACK.label}
         description={STACK.lede}
@@ -438,28 +424,23 @@ export default function Landing(): ReactElement {
         own={STACK.own}
         caption={STACK.caption}
       />
-      </Reveal>
 
       {/* The build order. The honesty law, rendered. */}
-      <Reveal delay={1}>
       <StatusLedger01
         title={BUILD_ORDER.label}
         description={BUILD_ORDER.lede}
         rows={BUILD_ORDER.rows}
         caption={BUILD_ORDER.caption}
       />
-      </Reveal>
 
       {/* The platform story. The one band on this page that carries a second
           pack, and every boundary in it lands on a product's own mark. */}
-      <Reveal delay={2}>
       <ProductGrid01
         title={heading(PLATFORM.label, PLATFORM.spectrum)}
         description={PLATFORM.lede}
         products={PLATFORM.products.map((id) => ({ ...product(id), mark: PLATFORM_MARKS[id] }))}
         caption={PLATFORM.caption}
       />
-      </Reveal>
 
       {/* The single ask. Both actions are anchors, and both carry the same label the
           hero and the About page use for the same destination. */}

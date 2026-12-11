@@ -47,6 +47,16 @@ jobs:
       # gate reads the lockfile and would pass earlier; running it here keeps the whole
       # `check` a single step a reader can run locally.
       - run: pnpm check
+      # Hand the checked export to the deploy job instead of building the same
+      # commit a second time there. The condition mirrors the deploy job's own,
+      # so pull requests, which never deploy, never pay for the upload.
+      - uses: actions/upload-artifact@v4
+        if: github.repository == 'NaniSoft/nexus' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main')
+        with:
+          name: static-export
+          path: out
+          if-no-files-found: error
+          retention-days: 1
       # The browser lane is deliberately not here. It resolves computed values in a
       # real engine, and a runner does not promise a browser; a gate that silently
       # skips is the failure this family keeps warning about, and one that hard-fails
@@ -68,7 +78,11 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      # The export verify built and checked, not a second cold build of it.
+      - uses: actions/download-artifact@v4
+        with:
+          name: static-export
+          path: out
       # Auth is the org-level CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID pair
       # (visibility: all).
       - run: pnpm exec wrangler deploy

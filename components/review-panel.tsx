@@ -1,28 +1,22 @@
 import { InstrumentPanel01 } from '@nanisoft/prism-ui/blocks/instrument-panel-01'
 import { Badge } from '@nanisoft/prism-ui/components/badge'
 import { Diff, type DiffLine } from '@nanisoft/prism-ui/components/diff'
-import { PulseGraph } from '@nanisoft/prism-ui/components/pulse-graph'
 import { Status } from '@nanisoft/prism-ui/components/status'
 
 import { NexusMark } from '@nanisoft/prism-ui/components/product-marks'
 
-import { LOOP_FIGURE } from '@/lib/landing-content'
-
 /**
- * The hero's instrument: the review moment, and the loop it stands in.
+ * The hero's instrument: the review moment.
  *
  * The page's claim is that a person decides at the review stage, and the old
  * hero drew five nodes on a rail without ever showing the decision. This panel
- * shows the card a reviewer would meet: the issue, the three decisions, the diff
- * the build produced, and the loop beneath it. The card is example content and
- * the footnote says so; the states are the board's own, and the three decisions
- * are labels rather than controls because a marketing page does not own a
- * reviewer's session.
+ * shows the card a reviewer would meet: the issue, the three decisions and the
+ * diff the build produced. The card is example content and the footnote says
+ * so; the states are the board's own, and the three decisions are labels rather
+ * than controls because a marketing page does not own a reviewer's session.
  *
- * The `PulseGraph` is still the loop the section below explains, so the figure a
- * reader sees first and the five stages they read next are the same five stages.
- * Nothing here claims the factory is running: the panel is neutral, and the words
- * say "designed run" rather than "live".
+ * Nothing here claims the factory is running: the panel is neutral, and the
+ * words say "designed run" rather than "live".
  *
  * It is a server Component. The only client code in it is inside the Prism
  * components, which are already the site's runtime.
@@ -44,8 +38,8 @@ export function ReviewPanel() {
   return (
     <InstrumentPanel01
       label="the review, as designed"
-      footnote="A designed run: the board the design specifies, with one card on the review lane and the loop that carried it there."
-      caption="A review card with the three decisions, the proposed diff and the five-stage loop it belongs to."
+      footnote="A designed run: the board the design specifies, with one card on the review lane."
+      caption="A review card with the three decisions and the proposed diff."
       actions={<NexusMark className="size-5" />}
     >
       <div className="flex flex-col gap-3">
@@ -80,15 +74,6 @@ export function ReviewPanel() {
           <Badge>approve</Badge>
           <Badge variant="secondary">request changes</Badge>
           <Badge variant="outline">reject</Badge>
-        </div>
-
-        <div className="border-border border-t pt-2">
-          <PulseGraph
-            nodes={LOOP_FIGURE.nodes}
-            relations={LOOP_FIGURE.relations}
-            label={LOOP_FIGURE.aria}
-            className="w-full min-w-0"
-          />
         </div>
       </div>
     </InstrumentPanel01>

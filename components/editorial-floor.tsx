@@ -20,51 +20,77 @@ export function EditorialFloor() {
     >
       <rect width="1200" height="675" className="fill-accent" />
 
-      <g className="text-muted-foreground" stroke="currentColor" strokeWidth="1.5" fill="none">
-        <path d="M 80 500 H 1120" />
-        <path d="M 80 500 L 150 455 H 1050 L 1120 500" />
-        <path d="M 80 500 L 150 545 H 1050 L 1120 500" />
+      <g className="text-muted-foreground" fill="none" stroke="currentColor">
+        <circle cx="600" cy="305" r="170" strokeDasharray="6 10" strokeWidth="2.5" />
+        <circle cx="600" cy="305" r="105" strokeDasharray="3 8" strokeWidth="2" />
+      </g>
+
+      <g className="text-foreground" stroke="currentColor" strokeWidth="3" fill="none">
+        <path d="M 80 465 H 1120" strokeWidth="4" />
+        <path d="M 80 465 L 150 415 H 1050 L 1120 465" />
+        <path d="M 80 465 L 150 515 H 1050 L 1120 465" />
         {Array.from({ length: 10 }, (_, index) => (
-          <path key={index} d={`M ${170 + index * 94} 455 V 545`} />
+          <path key={index} d={`M ${170 + index * 94} 415 V 515`} />
         ))}
       </g>
 
-      <g className="text-foreground" fill="currentColor">
+      <g className="text-foreground" fill="currentColor" stroke="currentColor">
         {Array.from({ length: 5 }, (_, index) => {
-          const x = 210 + index * 160
+          const x = 155 + index * 185
+          const review = index === 3
           return (
-            <g key={index} opacity={index === 3 ? 0.95 : 0.6}>
-              <rect x={x} y={352} width="92" height="72" rx="6" opacity="0.12" />
-              <rect x={x + 12} y={364} width="68" height="10" rx="3" opacity="0.35" />
-              <rect x={x + 12} y={382} width="46" height="8" rx="3" opacity="0.22" />
-              <rect x={x + 12} y={396} width="56" height="8" rx="3" opacity="0.22" />
+            <g key={index}>
+              <rect
+                x={x}
+                y="270"
+                width="120"
+                height="105"
+                rx="8"
+                opacity={review ? 0.6 : 0.4}
+                strokeWidth={review ? 4 : 2.5}
+              />
+              <rect
+                x={x + 14}
+                y="288"
+                width="92"
+                height="12"
+                rx="3"
+                opacity={review ? 0.95 : 0.75}
+                strokeWidth="0"
+              />
+              <rect
+                x={x + 14}
+                y="314"
+                width="64"
+                height="10"
+                rx="3"
+                opacity={review ? 0.85 : 0.58}
+                strokeWidth="0"
+              />
+              <rect
+                x={x + 14}
+                y="340"
+                width="80"
+                height="10"
+                rx="3"
+                opacity={review ? 0.85 : 0.58}
+                strokeWidth="0"
+              />
             </g>
           )
         })}
       </g>
 
       <g className="text-primary" fill="currentColor">
+        <rect x="802" y="246" width="28" height="56" rx="6" opacity="1" />
         <rect
-          x="760"
-          y="368"
-          width="18"
-          height="40"
-          rx="4"
-          opacity="0.9"
-        />
-        <rect
-          x="170"
-          y="490"
-          width="26"
-          height="20"
-          rx="4"
+          x="165"
+          y="451"
+          width="44"
+          height="28"
+          rx="6"
           className="prism-ambient-travel"
         />
-      </g>
-
-      <g className="text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="600" cy="180" r="120" strokeDasharray="6 10" />
-        <circle cx="600" cy="180" r="70" strokeDasharray="3 8" />
       </g>
     </svg>
   )

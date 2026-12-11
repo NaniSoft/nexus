@@ -13,7 +13,6 @@ import {
   HERO,
   INSIDE,
   LOOP,
-  LOOP_FIGURE,
   PLATFORM,
   REVIEW_BAND,
   STACK,
@@ -221,53 +220,30 @@ describe('the landing', () => {
     }
   });
 
-  it('shows the loop drawn beside the thesis, without claiming the factory is running', () => {
+  it('shows the designed review beside the thesis, with no pulse graph and no live claim', () => {
     const container = renderLanding();
-    // The claim the hero makes is that this is a factory, so the figure beside the
-    // thesis is the factory: the same five stages the first section lists, on one rail.
-    // The old page drew this on a canvas with a requestAnimationFrame loop, and the
-    // migration removed the drawing along with its two real defects. What came back
-    // is vector markup in the initial HTML, which is why this asserts on what the
-    // server rendered rather than on anything the browser had to run first.
-    const graph = container.querySelector('[data-slot="pulse-graph"]');
-    expect(graph, 'no figure beside the thesis').toBeTruthy();
-    expect(graph?.getAttribute('role')).toBe('img');
-    expect(graph?.getAttribute('aria-label')).toBe(LOOP_FIGURE.aria);
-
-    // Every stage is a node, drawn, and none of it waited for a script.
-    const nodes = [...container.querySelectorAll('[data-slot="pulse-graph-node"]')].map((node) =>
-      node.getAttribute('data-node'),
-    );
-    for (const stage of LOOP.stages) {
-      expect(nodes, 'the figure does not show the ' + stage.title + ' stage').toContain(
-        stage.title.toLowerCase(),
-      );
-    }
-
-    // The rail is the claim about order, and it is present at first paint.
-    expect(container.querySelector('[data-slot="pulse-graph-rail-line"]')).toBeTruthy();
-    expect(container.querySelector('[data-slot="pulse-graph-marker"]')).toBeTruthy();
-
-    // The motion is the design system's, named by its class rather than authored
-    // here: a site that wrote its own cycle would be a second source of truth for a
-    // decision Prism owns, and the one thing this page must not own.
-    expect(container.querySelector('.prism-ambient-travel')).toBeTruthy();
-
-    // The panel made no claim about the system being live. It said `live`, which the
-    // design system draws as a success dot beside a word, on a page whose own ledger
-    // says implementation has not started.
+    // The panel beside the thesis shows the review moment: the issue card, the
+    // proposed diff and the three decision labels. The five stages of the loop
+    // are drawn by the flow in the section below the hero, so the panel carries
+    // no second drawing of them.
     const panel = container.querySelector('[data-slot="instrument-panel"]');
+    expect(panel, 'no review panel beside the thesis').toBeTruthy();
     expect(panel?.getAttribute('data-state')).toBe('neutral');
     expect(panel?.textContent).not.toMatch(/\blive\b/);
 
-    // And the instrument itself is a drawing rather than a canvas, which is the
-    // whole of the difference: a canvas paints pixels it has already resolved,
-    // so a pack boundary landing above it would not re-ink it. The one canvas on
-    // the page is the design system's living field behind the band, whose
-    // palette is re-read when the pack changes, which is the objection this
-    // assertion existed to make, answered by the package rather than dodged.
-    const instrumentCanvases = graph?.querySelectorAll('canvas');
-    expect(instrumentCanvases?.length ?? 0).toBe(0);
+    // The review card and the diff it carries are present in the panel.
+    expect(panel?.textContent).toContain('Add retry backoff to the poller');
+    expect(panel?.textContent).toContain('poller.ts');
+    expect(panel?.textContent).toContain('await sleep(backoff(attempt))');
+
+    // The three decisions are labels in the panel.
+    const scoped = within(panel as HTMLElement);
+    expect(scoped.getByText('approve')).toBeTruthy();
+    expect(scoped.getByText('request changes')).toBeTruthy();
+    expect(scoped.getByText('reject')).toBeTruthy();
+
+    // No pulse graph is drawn in the hero.
+    expect(container.querySelector('[data-slot="pulse-graph"]')).toBeNull();
   });
 
   it('keeps every standing fact, and every one of them with a name rather than a prefix', () => {
